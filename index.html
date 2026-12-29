@@ -1,662 +1,558 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>1 por 2</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
-
-        body {
-            background-color: #0d0e12;
-            color: #e4e6eb;
-            padding: 20px;
-            text-align: center;
-            min-height: 100vh;
-        }
-
-        .main-wrapper {
-            display: block;
-            max-width: 800px;
-            margin: 20px auto;
-            text-align: left;
-        }
-
-        .app-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .app-header h1 {
-            font-size: 32px;
-            font-weight: 800;
-            background: linear-gradient(135deg, #00d2ff 0%, #28a745 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 1px;
-        }
-
-        .app-header p {
-            color: #7c8296;
-            font-size: 14px;
-            margin-top: 5px;
-        }
-
-        .container-table {
-            display: table;
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 16px 0;
-        }
-
-        .container-column {
-            display: table-cell;
-            width: 50%;
-            background-color: #161820;
-            padding: 25px;
-            border-radius: 24px;
-            border: 1px solid #252836;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-            vertical-align: top;
-        }
-
-        h2 {
-            color: #ffffff;
-            margin-bottom: 22px;
-            font-size: 18px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            border-bottom: 1px solid #252836;
-            padding-bottom: 10px;
-        }
-
-        .input-group {
-            margin-bottom: 18px;
-        }
-
-        .input-row {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 18px;
-        }
-
-        .input-row .input-group {
-            margin-bottom: 0;
-            flex: 1;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #9ea3b5;
-            font-weight: 500;
-            font-size: 13px;
-            white-space: nowrap;
-        }
-
-        input {
-            width: 100%;
-            padding: 14px 16px;
-            border: 1px solid #2d3142;
-            border-radius: 12px;
-            font-size: 17px;
-            outline: none;
-            background-color: #1f222e;
-            color: #ffffff;
-            transition: all 0.2s ease;
-        }
-
-        input:focus {
-            border-color: #00d2ff;
-            box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.15);
-        }
-
-        input:disabled {
-            background-color: #12131a;
-            color: #62677a;
-            border-color: #1f222e;
-            cursor: not-allowed;
-        }
-
-        #multiplicadorEmpate {
-            color: #23c552;
-            font-weight: 800;
-            background-color: rgba(35, 197, 82, 0.05);
-            border-color: rgba(35, 197, 82, 0.2);
-            text-align: center;
-        }
-
-        /* CAIXA DE ALERTA */
-        .alert-box {
-            display: none; 
-            margin: 10px 16px 15px 16px;
-            padding: 16px;
-            border-radius: 14px;
-            font-size: 18px;
-            font-weight: 800;
-            text-align: center;
-            letter-spacing: 1px;
-            animation: fadeIn 0.4s ease;
-        }
-
-        .alert-loss { background-color: rgba(255, 77, 77, 0.12); border: 1px solid rgba(255, 77, 77, 0.4); color: #ff4d4d; box-shadow: 0 0 15px rgba(255, 77, 77, 0.15); }
-        .alert-win { background-color: rgba(35, 197, 82, 0.12); border: 1px solid rgba(35, 197, 82, 0.4); color: #23c552; box-shadow: 0 0 15px rgba(35, 197, 82, 0.15); }
-        .alert-tie { background-color: rgba(255, 215, 0, 0.12); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; box-shadow: 0 0 15px rgba(255, 215, 0, 0.15); }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* BOTÕES PRINCIPAIS */
-        .btn-main {
-            width: calc(100% - 32px);
-            margin: 5px 16px 10px 16px;
-            padding: 16px;
-            background: linear-gradient(135deg, #23c552 0%, #1b9c3e 100%);
-            color: white;
-            border: none;
-            border-radius: 14px;
-            font-size: 18px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 6px 20px rgba(35, 197, 82, 0.25);
-            letter-spacing: 0.5px;
-        }
-
-        .btn-main:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(35, 197, 82, 0.35); }
-        .btn-main:active { transform: translateY(1px); }
-
-        .btn-secondary {
-            background: linear-gradient(135deg, #8a2be2 0%, #4b0082 100%);
-            box-shadow: 0 6px 20px rgba(138, 43, 226, 0.25);
-        }
-        .btn-secondary:hover { box-shadow: 0 8px 25px rgba(138, 43, 226, 0.35); }
-
-        /* LINHA DE RESULTADOS */
-        .results-row { display: flex; gap: 12px; margin-top: 20px; }
-        .result-box { padding: 18px 10px; border-radius: 14px; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 90px; }
-
-        .box-blue { background-color: rgba(0, 210, 255, 0.06); border: 1px solid rgba(0, 210, 255, 0.15); border-left: 4px solid #00d2ff; margin-top: 20px; }
-        .box-orange { background-color: rgba(255, 159, 28, 0.06); border: 1px solid rgba(255, 159, 28, 0.15); border-left: 4px solid #ff9f1c; }
-        .box-green { background-color: rgba(35, 197, 82, 0.06); border: 1px solid rgba(35, 197, 82, 0.15); border-left: 4px solid #23c552; }
-        .box-red { background-color: rgba(255, 77, 77, 0.06); border: 1px solid rgba(255, 77, 77, 0.15); border-left: 4px solid #ff4d4d; }
-        .box-neutral { background-color: #1f222e; border: 1px solid #2d3142; border-left: 4px solid #9ea3b5; }
-
-        .result-box span { display: block; font-size: 12px; color: #9ea3b5; margin-bottom: 6px; font-weight: 500; }
-        .result-box strong { font-size: 24px; font-weight: 700; }
-
-        /* NOVAS CAIXINHAS DETALHADAS */
-        .mini-box { margin-top: 12px; padding: 12px; background-color: #1f222e; border-radius: 10px; border: 1px dashed #3a3f52; display: flex; flex-direction: column; gap: 10px; }
-        .mini-box-top { display: flex; justify-content: space-between; align-items: center; }
-        .mini-box-top span { font-size: 12px; color: #9ea3b5; font-weight: 500; }
-        .mini-box-top strong { font-size: 16px; font-weight: 700; }
-        .mini-box-bottom { display: flex; justify-content: space-between; background-color: #161820; padding: 8px 12px; border-radius: 6px; border: 1px solid #252836; }
-
-        .lucro-info { display: flex; align-items: center; gap: 5px; font-size: 11px; }
-        .lucro-label { color: #7c8296; font-weight: 600; }
-        
-        .color-blue { color: #00d2ff; }
-        .color-orange { color: #ff9f1c; }
-        .color-green { color: #23c552; }
-        .color-red { color: #ff4d4d; }
-        .color-neutral { color: #9ea3b5; }
-
-        .text-green { color: #23c552; font-weight: 700; }
-        .text-gray { color: #7c8296; font-weight: 700; }
-        .text-red { color: #ff4d4d; font-weight: 700; }
-
-        /* ESTILOS DO MODAL (TELA SOBREPOSTA) */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(5px);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .modal-content {
-            background-color: #161820;
-            padding: 30px;
-            border-radius: 24px;
-            border: 1px solid #3a3f52;
-            width: 90%;
-            max-width: 450px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
-            position: relative;
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 15px; right: 20px;
-            font-size: 24px;
-            color: #9ea3b5;
-            cursor: pointer;
-            transition: color 0.2s;
-            background: none; border: none; font-weight: bold;
-        }
-        .modal-close:hover { color: #ff4d4d; }
-
-        .modal-title { margin-bottom: 20px; font-size: 22px; text-align: center; color: #8a2be2; font-weight: 800; }
-
-        .modal-result-box {
-            background-color: #1f222e;
-            border: 1px solid #2d3142;
-            border-radius: 12px;
-            padding: 15px;
-            margin-top: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .modal-result-box span { color: #9ea3b5; font-size: 14px; font-weight: 500; }
-        .modal-result-box strong { font-size: 20px; font-weight: 800; }
-        
-        .modal-warning {
-            display: none;
-            color: #ff4d4d; font-size: 13px; font-weight: bold; text-align: center; margin-top: 15px; padding: 10px; background: rgba(255, 77, 77, 0.1); border-radius: 8px;
-        }
-
-        @media (max-width: 768px) {
-            .container-table { display: block; }
-            .container-column { display: block; width: 100%; margin-bottom: 16px; padding: 20px; }
-            .btn-main { width: 100%; margin: 15px 0 0 0; }
-            .main-wrapper { margin: 5px auto; }
-            .alert-box { margin: 0 0 15px 0; }
-            .input-row, .results-row { flex-direction: column; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Contas e Dívidas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
 </head>
-<body>
-
-    <div class="main-wrapper">
-        
-        <div class="app-header">
-            <h1>1 por 2</h1>
-            <p>Multiplicação Integrada & Análise de Diferença</p>
-        </div>
-
-        <div class="container-table">
-            
-            <div class="container-column">
-                <h2>1. Multiplicador Base</h2>
-
-                <div class="input-group">
-                    <label for="valorBase">Valor Base:</label>
-                    <input type="number" id="valorBase" step="any" placeholder="Ex: 10" oninput="sincronizarValorBase(); atualizarEmpate();">
-                </div>
-
-                <div class="input-group">
-                    <label for="multiplicador">Multiplicar por (Op 1):</label>
-                    <input type="number" id="multiplicador" step="any" placeholder="Ex: 1.33" oninput="atualizarEmpate();">
-                </div>
-
-                <div class="result-box box-blue" style="margin-top: 20px;">
-                    <span>Resultado Final (Multiplicado):</span>
-                    <strong id="resultadoMultiplicado" class="color-blue">0,00</strong>
-                </div>
-            </div>
-
-            <div class="container-column">
-                <h2>2. Diferença e Multiplicação</h2>
-
-                <div class="input-group">
-                    <label for="valorBaseEspelho">Valor Base (Automático):</label>
-                    <input type="number" id="valorBaseEspelho" step="any" placeholder="Aguardando Caixa 1" disabled>
-                </div>
-
-                <div class="input-row">
-                    <div class="input-group">
-                        <label for="valorMultiplicarExtra" style="font-size: 11px;">Multiplicar dif. por? (Op 2):</label>
-                        <input type="number" id="valorMultiplicarExtra" step="any" placeholder="Ex: 5.66">
-                    </div>
-                    
-                    <div class="input-group">
-                        <label for="multiplicadorEmpate" style="font-size: 11px; color: #23c552;">Mín. p/ Empate/Ganho:</label>
-                        <input type="text" id="multiplicadorEmpate" disabled placeholder="Automático">
-                    </div>
-                </div>
-
-                <div class="results-row">
-                    <div class="result-box box-orange">
-                        <span id="textoResultadoCaixa2">Diferença Restante:</span>
-                        <strong id="resultadoCaixa2" class="color-orange">0,00</strong>
-                    </div>
-
-                    <div class="result-box box-neutral" id="boxLucro">
-                        <span>Lucro / Perda:</span>
-                        <strong id="valorLucro" class="color-neutral">0,00</strong>
-                    </div>
-                </div>
-
-                <div class="mini-box" id="caixaDifBase">
-                    <div class="mini-box-top">
-                        <span>Diferença Base (S/ Multiplicar):</span>
-                        <strong id="valorDiferencaBase" class="color-orange">0,00</strong>
-                    </div>
-                    <div class="mini-box-bottom">
-                        <div class="lucro-info">
-                            <span class="lucro-label">Se Op1 Bater:</span>
-                            <span id="b1-op1">0,00</span>
-                        </div>
-                        <div class="lucro-info">
-                            <span class="lucro-label">Se Op2 Bater:</span>
-                            <span id="b1-op2">0,00</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mini-box" id="caixaEmpate" style="display: none;">
-                    <div class="mini-box-top">
-                        <span>Aposta p/ Empatar Opção 2:</span>
-                        <strong id="valorEmpateOp2" class="color-neutral">0,00</strong>
-                    </div>
-                    <div class="mini-box-bottom">
-                        <div class="lucro-info">
-                            <span class="lucro-label">Se Op1 Bater:</span>
-                            <span id="b2-op1">0,00</span>
-                        </div>
-                        <div class="lucro-info">
-                            <span class="lucro-label">Se Op2 Bater:</span>
-                            <span id="b2-op2">0,00</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mini-box" id="caixaLucroIgual" style="display: none;">
-                    <div class="mini-box-top">
-                        <span>Aposta p/ Lucro Igual nos 2 Lados:</span>
-                        <strong id="valorLucroIgual" class="color-green">0,00</strong>
-                    </div>
-                    <div class="mini-box-bottom">
-                        <div class="lucro-info">
-                            <span class="lucro-label">Se Op1 Bater:</span>
-                            <span id="b3-op1">0,00</span>
-                        </div>
-                        <div class="lucro-info">
-                            <span class="lucro-label">Se Op2 Bater:</span>
-                            <span id="b3-op2">0,00</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <div id="alertaGeral" class="alert-box"></div>
-
-        <button class="btn-main" onclick="calcularTudo()">1. CALCULAR TUDO (BASE)</button>
-        <button class="btn-main btn-secondary" onclick="abrirModalMeta()">2. 🎯 INVERTER: CALCULAR META DE LUCRO</button>
-
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <div class="max-w-3xl mx-auto px-4 py-8">
+    
+    <!-- Cabeçalho -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">Controle de Contas e Dívidas</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Os valores são salvos automaticamente no seu aparelho.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" onclick="toggleTheme()" class="px-3 py-2 text-sm font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+          🌙 Escuro
+        </button>
+        <button onclick="resetValues()" class="px-3 py-2 text-sm font-medium rounded-lg bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900 hover:bg-red-100 dark:hover:bg-red-900/50 transition">
+          Zerar Valores
+        </button>
+      </div>
     </div>
 
-    <div class="modal-overlay" id="modalMeta">
-        <div class="modal-content">
-            <button class="modal-close" onclick="fecharModalMeta()">×</button>
-            <h3 class="modal-title">Engenharia Reversa</h3>
-            
-            <div class="input-group">
-                <label for="metaLucroInput" style="color: #00d2ff; font-weight: bold; font-size: 15px;">Quanto você quer LUCRAR livre? (R$)</label>
-                <input type="number" id="metaLucroInput" step="any" placeholder="Ex: 50" oninput="calcularMetaInversa()">
-            </div>
-
-            <div class="input-row" style="margin-bottom: 5px;">
-                <div class="input-group">
-                    <label>Odd Lida (Op 1):</label>
-                    <input type="text" id="modalOdd1" disabled>
-                </div>
-                <div class="input-group">
-                    <label>Odd Lida (Op 2):</label>
-                    <input type="text" id="modalOdd2" disabled>
-                </div>
-            </div>
-
-            <div id="modalAvisoErro" class="modal-warning">
-                ⚠️ As odds atuais não permitem lucro garantido (Surebet impossível). Ajuste os multiplicadores na tela inicial.
-            </div>
-
-            <div id="modalResultadosArea">
-                <div class="modal-result-box" style="border-left: 4px solid #00d2ff;">
-                    <span>Colocar na OPÇÃO 1:</span>
-                    <strong id="modalAposta1" class="color-blue">R$ 0,00</strong>
-                </div>
-
-                <div class="modal-result-box" style="border-left: 4px solid #ff9f1c;">
-                    <span>Colocar na OPÇÃO 2:</span>
-                    <strong id="modalAposta2" class="color-orange">R$ 0,00</strong>
-                </div>
-
-                <div class="modal-result-box" style="border-left: 4px solid #23c552; background-color: rgba(35, 197, 82, 0.05);">
-                    <span>Investimento Total (1 + 2):</span>
-                    <strong id="modalTotal" class="color-green">R$ 0,00</strong>
-                </div>
-            </div>
-        </div>
+    <!-- Resumo Financeiro -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Total Geral</p>
+        <p id="totalGeral" class="text-2xl font-bold mt-1 text-slate-900 dark:text-white">R$ 0,00</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-semibold uppercase text-emerald-600 dark:text-emerald-400">Total Pago</p>
+        <p id="totalPago" class="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">R$ 0,00</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-semibold uppercase text-amber-600 dark:text-amber-400">Falta Pagar</p>
+        <p id="totalFalta" class="text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400">R$ 0,00</p>
+      </div>
     </div>
 
-    <script>
-        function sincronizarValorBase() {
-            const valor = document.getElementById('valorBase').value;
-            document.getElementById('valorBaseEspelho').value = valor;
-            document.getElementById('alertaGeral').style.display = "none";
+    <!-- Lista de Grupos -->
+    <div id="groupsContainer" class="space-y-6"></div>
+
+    <!-- Adicionar Nova Conta -->
+    <div class="mt-8 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <h2 class="text-sm font-semibold mb-3 text-slate-700 dark:text-slate-300">Adicionar nova conta</h2>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="newItemName" type="text" placeholder="Nome da conta (ex: Internet)" class="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <select id="newItemGroup" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="Contas Tonho / Geral">Contas Tonho / Geral</option>
+          <option value="Contas Neide">Contas Neide</option>
+        </select>
+        <button onclick="addNewItem()" class="px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition">
+          + Adicionar
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'controle_dividas_v1';
+    const THEME_KEY = 'controle_dividas_theme';
+
+    const defaultItems = [
+      { id: 1, group: 'Contas Tonho / Geral', name: 'Mercado pago Tonho', value: '', paid: false },
+      { id: 2, group: 'Contas Tonho / Geral', name: 'Cartão Credifato', value: '', paid: false },
+      { id: 3, group: 'Contas Tonho / Geral', name: 'Cartão BV Tonho', value: '', paid: false },
+      { id: 4, group: 'Contas Tonho / Geral', name: 'Cartão Nubank Tonho', value: '', paid: false },
+      { id: 5, group: 'Contas Tonho / Geral', name: 'Financiamento carro Tonho', value: '', paid: false },
+      { id: 6, group: 'Contas Tonho / Geral', name: 'Financiamento carro Anderson', value: '', paid: false },
+      { id: 7, group: 'Contas Tonho / Geral', name: 'Combustível', value: '', paid: false },
+      { id: 8, group: 'Contas Neide', name: 'Cartão Neide nubank', value: '', paid: false },
+      { id: 9, group: 'Contas Neide', name: 'Cartão mercado pago Neide', value: '', paid: false },
+      { id: 10, group: 'Contas Neide', name: 'Cartão inter Neide', value: '', paid: false },
+      { id: 11, group: 'Contas Neide', name: 'Fatura natura', value: '', paid: false },
+    ];
+
+    let items = loadItems();
+
+    function loadItems() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch (e) {
+          return [...defaultItems];
         }
+      }
+      return [...defaultItems];
+    }
 
-        function formatarNumero(num) {
-            return num.toFixed(2).replace('.', ',');
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function formatBRL(num) {
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function parseValue(val) {
+      if (!val) return 0;
+      const clean = String(val).replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
+      const n = parseFloat(clean);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function updateTotals() {
+      let totalGeral = 0;
+      let totalPago = 0;
+      const groupTotals = {};
+
+      items.forEach(item => {
+        const val = parseValue(item.value);
+        totalGeral += val;
+        if (item.paid) totalPago += val;
+        groupTotals[item.group] = (groupTotals[item.group] || 0) + val;
+      });
+
+      const totalFalta = totalGeral - totalPago;
+
+      document.getElementById('totalGeral').textContent = formatBRL(totalGeral);
+      document.getElementById('totalPago').textContent = formatBRL(totalPago);
+      document.getElementById('totalFalta').textContent = formatBRL(totalFalta);
+
+      Object.keys(groupTotals).forEach(group => {
+        const el = document.getElementById('subtotal-' + slugify(group));
+        if (el) el.textContent = formatBRL(groupTotals[group]);
+      });
+    }
+
+    function slugify(str) {
+      return str.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    }
+
+    function onValueChange(id, newValue) {
+      const item = items.find(i => i.id === id);
+      if (item) {
+        item.value = newValue;
+        saveItems();
+        updateTotals();
+      }
+    }
+
+    function onTogglePaid(id, checked) {
+      const item = items.find(i => i.id === id);
+      if (item) {
+        item.paid = checked;
+        saveItems();
+        render();
+      }
+    }
+
+    function deleteItem(id) {
+      if (!confirm('Remover esta conta da lista?')) return;
+      items = items.filter(i => i.id !== id);
+      saveItems();
+      render();
+    }
+
+    function addNewItem() {
+      const nameInput = document.getElementById('newItemName');
+      const groupInput = document.getElementById('newItemGroup');
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      const newId = items.length ? Math.max(...items.map(i => i.id)) + 1 : 1;
+      items.push({
+        id: newId,
+        group: groupInput.value,
+        name: name,
+        value: '',
+        paid: false
+      });
+      nameInput.value = '';
+      saveItems();
+      render();
+    }
+
+    function resetValues() {
+      if (!confirm('Deseja zerar todos os valores e desmarcar as contas pagas?')) return;
+      items.forEach(i => {
+        i.value = '';
+        i.paid = false;
+      });
+      saveItems();
+      render();
+    }
+
+    function render() {
+      const container = document.getElementById('groupsContainer');
+      container.innerHTML = '';
+
+      const groups = [...new Set(items.map(i => i.group))];
+
+      groups.forEach(group => {
+        const groupItems = items.filter(i => i.group === group);
+        const card = document.createElement('div');
+        card.className = 'bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800';
+        header.innerHTML = `
+          <h2 class="font-semibold text-sm text-slate-800 dark:text-slate-200">${group}</h2>
+          <span id="subtotal-${slugify(group)}" class="text-sm font-bold text-slate-700 dark:text-slate-300">R$ 0,00</span>
+        `;
+        card.appendChild(header);
+
+        const list = document.createElement('div');
+        list.className = 'divide-y divide-slate-100 dark:divide-slate-800';
+
+        groupItems.forEach(item => {
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-3 px-4 py-3 transition ${item.paid ? 'opacity-60 bg-emerald-50/40 dark:bg-emerald-950/20' : ''}`;
+
+          row.innerHTML = `
+            <label class="flex items-center gap-3 flex-1 cursor-pointer">
+              <input type="checkbox" ${item.paid ? 'checked' : ''} onchange="onTogglePaid(${item.id}, this.checked)" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+              <span class="text-sm font-medium ${item.paid ? 'line-through text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-slate-200'}">${item.name}</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium">R$</span>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="0,00"
+                  value="${item.value}"
+                  oninput="onValueChange(${item.id}, this.value)"
+                  class="w-32 pl-8 pr-3 py-1.5 text-sm text-right font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <button onclick="deleteItem(${item.id})" title="Remover item" class="text-slate-400 hover:text-red-500 p-1 transition">
+                ✕
+              </button>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+
+        card.appendChild(list);
+        container.appendChild(card);
+      });
+
+      updateTotals();
+    }
+
+    function applyTheme(isDark) {
+      const btn = document.getElementById('themeToggle');
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        btn.textContent = '☀️ Claro';
+      } else {
+        document.documentElement.classList.remove('dark');
+        btn.textContent = '🌙 Escuro';
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      applyTheme(isDark);
+    }
+
+    // Inicializar tema e lista
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    applyTheme(savedTheme === 'dark');
+    render();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Contas e Dívidas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <div class="max-w-3xl mx-auto px-4 py-8">
+    
+    <!-- Cabeçalho -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">Controle de Contas e Dívidas</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Os valores são salvos automaticamente no seu aparelho.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" onclick="toggleTheme()" class="px-3 py-2 text-sm font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+          🌙 Escuro
+        </button>
+        <button onclick="resetValues()" class="px-3 py-2 text-sm font-medium rounded-lg bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900 hover:bg-red-100 dark:hover:bg-red-900/50 transition">
+          Zerar Valores
+        </button>
+      </div>
+    </div>
+
+    <!-- Resumo Financeiro -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Total Geral</p>
+        <p id="totalGeral" class="text-2xl font-bold mt-1 text-slate-900 dark:text-white">R$ 0,00</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-semibold uppercase text-emerald-600 dark:text-emerald-400">Total Pago</p>
+        <p id="totalPago" class="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">R$ 0,00</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-semibold uppercase text-amber-600 dark:text-amber-400">Falta Pagar</p>
+        <p id="totalFalta" class="text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400">R$ 0,00</p>
+      </div>
+    </div>
+
+    <!-- Lista de Grupos -->
+    <div id="groupsContainer" class="space-y-6"></div>
+
+    <!-- Adicionar Nova Conta -->
+    <div class="mt-8 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <h2 class="text-sm font-semibold mb-3 text-slate-700 dark:text-slate-300">Adicionar nova conta</h2>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="newItemName" type="text" placeholder="Nome da conta (ex: Internet)" class="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <select id="newItemGroup" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="Contas Tonho / Geral">Contas Tonho / Geral</option>
+          <option value="Contas Neide">Contas Neide</option>
+        </select>
+        <button onclick="addNewItem()" class="px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition">
+          + Adicionar
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'controle_dividas_v1';
+    const THEME_KEY = 'controle_dividas_theme';
+
+    const defaultItems = [
+      { id: 1, group: 'Contas Tonho / Geral', name: 'Mercado pago Tonho', value: '', paid: false },
+      { id: 2, group: 'Contas Tonho / Geral', name: 'Cartão Credifato', value: '', paid: false },
+      { id: 3, group: 'Contas Tonho / Geral', name: 'Cartão BV Tonho', value: '', paid: false },
+      { id: 4, group: 'Contas Tonho / Geral', name: 'Cartão Nubank Tonho', value: '', paid: false },
+      { id: 5, group: 'Contas Tonho / Geral', name: 'Financiamento carro Tonho', value: '', paid: false },
+      { id: 6, group: 'Contas Tonho / Geral', name: 'Financiamento carro Anderson', value: '', paid: false },
+      { id: 7, group: 'Contas Tonho / Geral', name: 'Combustível', value: '', paid: false },
+      { id: 8, group: 'Contas Neide', name: 'Cartão Neide nubank', value: '', paid: false },
+      { id: 9, group: 'Contas Neide', name: 'Cartão mercado pago Neide', value: '', paid: false },
+      { id: 10, group: 'Contas Neide', name: 'Cartão inter Neide', value: '', paid: false },
+      { id: 11, group: 'Contas Neide', name: 'Fatura natura', value: '', paid: false },
+    ];
+
+    let items = loadItems();
+
+    function loadItems() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch (e) {
+          return [...defaultItems];
         }
+      }
+      return [...defaultItems];
+    }
 
-        function formatarLucroHTML(num) {
-            let val = parseFloat(num.toFixed(2));
-            if (val > 0) {
-                return `<span class="text-green">+ R$ ${formatarNumero(val)}</span>`;
-            } else if (val < 0) {
-                return `<span class="text-red">- R$ ${formatarNumero(Math.abs(val))}</span>`;
-            } else {
-                return `<span class="text-gray">R$ 0,00 (Empate)</span>`;
-            }
-        }
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
 
-        function atualizarEmpate() {
-            const vb = parseFloat(document.getElementById('valorBase').value);
-            const mult = parseFloat(document.getElementById('multiplicador').value);
-            const inputEmpate = document.getElementById('multiplicadorEmpate');
+    function formatBRL(num) {
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
 
-            if (!isNaN(vb) && !isNaN(mult) && mult > 1) {
-                let res = vb * mult;
-                let dif = res - vb;
-                let empate = res / dif;
-                inputEmpate.value = formatarNumero(empate);
-            } else {
-                inputEmpate.value = "";
-            }
-        }
+    function parseValue(val) {
+      if (!val) return 0;
+      const clean = String(val).replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
+      const n = parseFloat(clean);
+      return isNaN(n) ? 0 : n;
+    }
 
-        function calcularTudo() {
-            const valorBase = parseFloat(document.getElementById('valorBase').value);
-            const multiplicador = parseFloat(document.getElementById('multiplicador').value);
-            const valorMultiplicarExtra = parseFloat(document.getElementById('valorMultiplicarExtra').value);
-            
-            const campoMult = document.getElementById('resultadoMultiplicado');
-            const campoCaixa2 = document.getElementById('resultadoCaixa2');
-            const textoCaixa2 = document.getElementById('textoResultadoCaixa2');
-            const campoDiferencaBase = document.getElementById('valorDiferencaBase');
-            const campoEmpateOp2 = document.getElementById('valorEmpateOp2');
-            const campoLucroIgual = document.getElementById('valorLucroIgual');
-            
-            const caixaEmpate = document.getElementById('caixaEmpate');
-            const caixaLucroIgual = document.getElementById('caixaLucroIgual');
-            const alerta = document.getElementById('alertaGeral');
-            const boxLucro = document.getElementById('boxLucro');
-            const txtLucro = document.getElementById('valorLucro');
+    function updateTotals() {
+      let totalGeral = 0;
+      let totalPago = 0;
+      const groupTotals = {};
 
-            if (isNaN(valorBase) || isNaN(multiplicador) || multiplicador <= 1) {
-                campoMult.innerText = "Erro";
-                campoMult.style.color = "#ff4d4d";
-                campoCaixa2.innerText = "0,00";
-                campoDiferencaBase.innerText = "0,00";
-                txtLucro.innerText = "0,00";
-                alerta.style.display = "none";
-                caixaEmpate.style.display = "none";
-                caixaLucroIgual.style.display = "none";
-                return; 
-            }
+      items.forEach(item => {
+        const val = parseValue(item.value);
+        totalGeral += val;
+        if (item.paid) totalPago += val;
+        groupTotals[item.group] = (groupTotals[item.group] || 0) + val;
+      });
 
-            atualizarEmpate();
+      const totalFalta = totalGeral - totalPago;
 
-            let resultadoMultiplicacao = valorBase * multiplicador;
-            campoMult.style.color = "#00d2ff";
-            campoMult.innerText = formatarNumero(resultadoMultiplicacao);
+      document.getElementById('totalGeral').textContent = formatBRL(totalGeral);
+      document.getElementById('totalPago').textContent = formatBRL(totalPago);
+      document.getElementById('totalFalta').textContent = formatBRL(totalFalta);
 
-            let diferencaRestante = resultadoMultiplicacao - valorBase;
-            campoDiferencaBase.innerText = formatarNumero(diferencaRestante);
+      Object.keys(groupTotals).forEach(group => {
+        const el = document.getElementById('subtotal-' + slugify(group));
+        if (el) el.textContent = formatBRL(groupTotals[group]);
+      });
+    }
 
-            if (!isNaN(valorMultiplicarExtra)) {
-                let lucroOp1_1 = resultadoMultiplicacao - (valorBase + diferencaRestante);
-                let lucroOp2_1 = (diferencaRestante * valorMultiplicarExtra) - (valorBase + diferencaRestante);
-                document.getElementById('b1-op1').innerHTML = formatarLucroHTML(lucroOp1_1);
-                document.getElementById('b1-op2').innerHTML = formatarLucroHTML(lucroOp2_1);
-            } else {
-                document.getElementById('b1-op1').innerHTML = `<span class="text-gray">--</span>`;
-                document.getElementById('b1-op2').innerHTML = `<span class="text-gray">--</span>`;
-            }
+    function slugify(str) {
+      return str.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    }
 
-            if (!isNaN(valorMultiplicarExtra) && valorMultiplicarExtra > 1) {
-                let apostaEmpateOp2 = valorBase / (valorMultiplicarExtra - 1);
-                campoEmpateOp2.innerText = formatarNumero(apostaEmpateOp2);
-                
-                let lucroOp1_2 = resultadoMultiplicacao - (valorBase + apostaEmpateOp2);
-                let lucroOp2_2 = (apostaEmpateOp2 * valorMultiplicarExtra) - (valorBase + apostaEmpateOp2);
-                document.getElementById('b2-op1').innerHTML = formatarLucroHTML(lucroOp1_2);
-                document.getElementById('b2-op2').innerHTML = formatarLucroHTML(lucroOp2_2);
+    function onValueChange(id, newValue) {
+      const item = items.find(i => i.id === id);
+      if (item) {
+        item.value = newValue;
+        saveItems();
+        updateTotals();
+      }
+    }
 
-                let apostaLucroIgual = resultadoMultiplicacao / valorMultiplicarExtra;
-                campoLucroIgual.innerText = formatarNumero(apostaLucroIgual);
-                
-                let lucroOp1_3 = resultadoMultiplicacao - (valorBase + apostaLucroIgual);
-                let lucroOp2_3 = (apostaLucroIgual * valorMultiplicarExtra) - (valorBase + apostaLucroIgual);
-                document.getElementById('b3-op1').innerHTML = formatarLucroHTML(lucroOp1_3);
-                document.getElementById('b3-op2').innerHTML = formatarLucroHTML(lucroOp2_3);
-            }
+    function onTogglePaid(id, checked) {
+      const item = items.find(i => i.id === id);
+      if (item) {
+        item.paid = checked;
+        saveItems();
+        render();
+      }
+    }
 
-            let valorLaranjaFinal = 0;
-            if (!isNaN(valorMultiplicarExtra)) {
-                valorLaranjaFinal = diferencaRestante * valorMultiplicarExtra;
-                textoCaixa2.innerText = "Dif. Multiplicada:";
-            } else {
-                valorLaranjaFinal = diferencaRestante;
-                textoCaixa2.innerText = "Dif. Restante:";
-            }
-            campoCaixa2.innerText = formatarNumero(valorLaranjaFinal);
+    function deleteItem(id) {
+      if (!confirm('Remover esta conta da lista?')) return;
+      items = items.filter(i => i.id !== id);
+      saveItems();
+      render();
+    }
 
-            let vLaranja = parseFloat(valorLaranjaFinal.toFixed(2));
-            let vAzul = parseFloat(resultadoMultiplicacao.toFixed(2));
-            let lucroLiquido = vLaranja - vAzul;
+    function addNewItem() {
+      const nameInput = document.getElementById('newItemName');
+      const groupInput = document.getElementById('newItemGroup');
+      const name = nameInput.value.trim();
+      if (!name) return;
 
-            if (lucroLiquido > 0) {
-                boxLucro.className = "result-box box-green";
-                txtLucro.className = "color-green";
-                txtLucro.innerText = "+" + formatarNumero(lucroLiquido);
-                alerta.className = "alert-box alert-win";
-                alerta.innerText = "✅ VAI GANHAR";
-                alerta.style.display = "block";
-                caixaEmpate.style.display = "flex";
-                caixaLucroIgual.style.display = "flex";
-            } else if (lucroLiquido < 0) {
-                boxLucro.className = "result-box box-red";
-                txtLucro.className = "color-red";
-                txtLucro.innerText = formatarNumero(lucroLiquido); 
-                alerta.className = "alert-box alert-loss";
-                alerta.innerText = "⚠️ VAI PERDER";
-                alerta.style.display = "block";
-                caixaEmpate.style.display = "none";
-                caixaLucroIgual.style.display = "none";
-            } else {
-                boxLucro.className = "result-box box-neutral";
-                txtLucro.className = "color-neutral";
-                txtLucro.innerText = "0,00";
-                alerta.className = "alert-box alert-tie";
-                alerta.innerText = "⚖️ EMPATE (Não Perde)";
-                alerta.style.display = "block";
-                caixaEmpate.style.display = "flex";
-                caixaLucroIgual.style.display = "flex";
-            }
-        }
+      const newId = items.length ? Math.max(...items.map(i => i.id)) + 1 : 1;
+      items.push({
+        id: newId,
+        group: groupInput.value,
+        name: name,
+        value: '',
+        paid: false
+      });
+      nameInput.value = '';
+      saveItems();
+      render();
+    }
 
-        // --- FUNÇÕES DO MODAL DE META DE LUCRO ---
+    function resetValues() {
+      if (!confirm('Deseja zerar todos os valores e desmarcar as contas pagas?')) return;
+      items.forEach(i => {
+        i.value = '';
+        i.paid = false;
+      });
+      saveItems();
+      render();
+    }
 
-        function abrirModalMeta() {
-            const m1 = parseFloat(document.getElementById('multiplicador').value);
-            const m2 = parseFloat(document.getElementById('valorMultiplicarExtra').value);
-            
-            document.getElementById('modalOdd1').value = isNaN(m1) ? "" : m1;
-            document.getElementById('modalOdd2').value = isNaN(m2) ? "" : m2;
-            
-            document.getElementById('modalMeta').style.display = 'flex';
-            
-            // Limpa cálculos anteriores ao abrir
-            document.getElementById('metaLucroInput').value = "";
-            document.getElementById('modalAposta1').innerText = "R$ 0,00";
-            document.getElementById('modalAposta2').innerText = "R$ 0,00";
-            document.getElementById('modalTotal').innerText = "R$ 0,00";
-            document.getElementById('modalAvisoErro').style.display = 'none';
-            document.getElementById('modalResultadosArea').style.display = 'block';
-            
-            // Foco automático no input
-            setTimeout(() => document.getElementById('metaLucroInput').focus(), 100);
-        }
+    function render() {
+      const container = document.getElementById('groupsContainer');
+      container.innerHTML = '';
 
-        function fecharModalMeta() {
-            document.getElementById('modalMeta').style.display = 'none';
-        }
+      const groups = [...new Set(items.map(i => i.group))];
 
-        function calcularMetaInversa() {
-            const lucroAlvo = parseFloat(document.getElementById('metaLucroInput').value);
-            const odd1 = parseFloat(document.getElementById('modalOdd1').value);
-            const odd2 = parseFloat(document.getElementById('modalOdd2').value);
-            
-            const avisoErro = document.getElementById('modalAvisoErro');
-            const areaResultados = document.getElementById('modalResultadosArea');
+      groups.forEach(group => {
+        const groupItems = items.filter(i => i.group === group);
+        const card = document.createElement('div');
+        card.className = 'bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden';
 
-            if (isNaN(lucroAlvo) || isNaN(odd1) || isNaN(odd2) || odd1 <= 1 || odd2 <= 1) {
-                document.getElementById('modalAposta1').innerText = "R$ 0,00";
-                document.getElementById('modalAposta2').innerText = "R$ 0,00";
-                document.getElementById('modalTotal').innerText = "R$ 0,00";
-                return;
-            }
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800';
+        header.innerHTML = `
+          <h2 class="font-semibold text-sm text-slate-800 dark:text-slate-200">${group}</h2>
+          <span id="subtotal-${slugify(group)}" class="text-sm font-bold text-slate-700 dark:text-slate-300">R$ 0,00</span>
+        `;
+        card.appendChild(header);
 
-            // Matemática da Arbitragem (Surebet Margin)
-            // Se (1/Odd1) + (1/Odd2) for >= 1, a casa de apostas tem a margem (não dá pra ter lucro dos dois lados)
-            let margemArbitragem = (1 / odd1) + (1 / odd2);
+        const list = document.createElement('div');
+        list.className = 'divide-y divide-slate-100 dark:divide-slate-800';
 
-            if (margemArbitragem >= 1) {
-                avisoErro.style.display = 'block';
-                areaResultados.style.display = 'none';
-            } else {
-                avisoErro.style.display = 'none';
-                areaResultados.style.display = 'block';
+        groupItems.forEach(item => {
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-3 px-4 py-3 transition ${item.paid ? 'opacity-60 bg-emerald-50/40 dark:bg-emerald-950/20' : ''}`;
 
-                // Fórmulas de reversão para lucro igual exato
-                let retornoTotalNecessario = lucroAlvo / (1 - margemArbitragem);
-                let aposta1 = retornoTotalNecessario / odd1;
-                let aposta2 = retornoTotalNecessario / odd2;
-                let investimentoTotal = aposta1 + aposta2;
+          row.innerHTML = `
+            <label class="flex items-center gap-3 flex-1 cursor-pointer">
+              <input type="checkbox" ${item.paid ? 'checked' : ''} onchange="onTogglePaid(${item.id}, this.checked)" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+              <span class="text-sm font-medium ${item.paid ? 'line-through text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-slate-200'}">${item.name}</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium">R$</span>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="0,00"
+                  value="${item.value}"
+                  oninput="onValueChange(${item.id}, this.value)"
+                  class="w-32 pl-8 pr-3 py-1.5 text-sm text-right font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <button onclick="deleteItem(${item.id})" title="Remover item" class="text-slate-400 hover:text-red-500 p-1 transition">
+                ✕
+              </button>
+            </div>
+          `;
+          list.appendChild(row);
+        });
 
-                document.getElementById('modalAposta1').innerText = "R$ " + formatarNumero(aposta1);
-                document.getElementById('modalAposta2').innerText = "R$ " + formatarNumero(aposta2);
-                document.getElementById('modalTotal').innerText = "R$ " + formatarNumero(investimentoTotal);
-            }
-        }
-    </script>
+        card.appendChild(list);
+        container.appendChild(card);
+      });
+
+      updateTotals();
+    }
+
+    function applyTheme(isDark) {
+      const btn = document.getElementById('themeToggle');
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        btn.textContent = '☀️ Claro';
+      } else {
+        document.documentElement.classList.remove('dark');
+        btn.textContent = '🌙 Escuro';
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      applyTheme(isDark);
+    }
+
+    // Inicializar tema e lista
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    applyTheme(savedTheme === 'dark');
+    render();
+  </script>
 </body>
 </html>
